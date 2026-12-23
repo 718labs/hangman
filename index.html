@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hangman — Daily Word &amp; Family Pass-and-Play</title>
+  <meta name="description" content="Mobile-first client-only Hangman: daily word, solo categories, and pass-and-play secret words. No account, plays offline." />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261223-hang001" />
+  <link rel="stylesheet" href="src/styles/app.css?v=20261223-hang001" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hangman" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">A_</span>
+        <div><div class="brand-name">Hangman</div><div class="brand-sub">Guess the word, save the day</div></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="stats-btn" class="icon-btn" aria-label="Statistics" title="Statistics">▦</button>
+        <button id="rules-btn" class="icon-btn" aria-label="How to play" title="How to play">?</button>
+        <button id="theme-btn" class="icon-btn" aria-label="Cycle theme" title="Theme">◐</button>
+        <button id="sound-btn" class="icon-btn" aria-label="Toggle sound" title="Sound">♪</button>
+      </div>
+    </header>
+
+    <nav class="mode-row" aria-label="Game mode">
+      <button class="mode-btn" data-mode="solo">Solo</button>
+      <button class="mode-btn" data-mode="daily">Daily</button>
+      <button class="mode-btn" data-mode="pass">2 Players</button>
+    </nav>
+
+    <section id="solo-options" class="options">
+      <label>Category
+        <select id="category"><option>Mixed</option></select>
+      </label>
+      <label>Difficulty
+        <select id="difficulty">
+          <option value="easy">Easy · short</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard · long</option>
+        </select>
+      </label>
+      <label>Misses
+        <select id="max-wrong">
+          <option value="6">6 · tricky</option>
+          <option value="8" selected>8 · classic</option>
+          <option value="10">10 · relaxed</option>
+        </select>
+      </label>
+      <button id="new-btn" class="btn btn-primary">New word</button>
+    </section>
+
+    <section id="pass-setup" class="options pass-setup" hidden>
+      <label class="grow">Secret word or phrase
+        <input id="secret-input" type="password" maxlength="32" autocomplete="off" placeholder="Setter types here…" />
+      </label>
+      <label class="grow">Hint (optional)
+        <input id="hint-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. something in the kitchen" />
+      </label>
+      <label>Misses
+        <select id="pass-max-wrong">
+          <option value="6">6</option><option value="8" selected>8</option><option value="10">10</option>
+        </select>
+      </label>
+      <button id="start-pass-btn" class="btn btn-primary">Hide &amp; pass</button>
+    </section>
+
+    <main class="stage">
+      <div class="gallows-wrap" aria-hidden="true">
+        <svg id="gallows" viewBox="0 0 200 220" role="img" aria-label="Hangman drawing"></svg>
+      </div>
+      <div class="word-area">
+        <p id="meta-line" class="meta-line"></p>
+        <div id="word" class="word" aria-live="polite"></div>
+        <p id="status-line" class="status-line" role="status"></p>
+        <div class="tool-row">
+          <button id="hint-btn" class="tool-btn">💡<span>Hint letter</span><em id="hints-used"></em></button>
+          <button id="again-btn" class="tool-btn" hidden>⟲<span>Play again</span></button>
+        </div>
+      </div>
+    </main>
+
+    <section id="keyboard" class="keyboard" aria-label="Letter keyboard"></section>
+    <footer class="foot">Client-only — words and stats stay in your browser.</footer>
+  </div>
+
+  <div id="hide-screen" class="hide-screen" hidden>
+    <p class="hide-title">Pass the device!</p>
+    <p>The secret word is hidden. Guesser, tap when ready.</p>
+    <button id="ready-btn" class="btn btn-primary big">I’m ready</button>
+  </div>
+
+  <dialog id="rules-dialog" class="sheet">
+    <h2>How to play</h2>
+    <ul>
+      <li>Guess letters to reveal the secret word before the drawing is finished.</li>
+      <li><strong>Solo:</strong> pick a category and difficulty. Easy words are short, Hard words are long.</li>
+      <li><strong>Daily:</strong> one word a day, the same for everyone. Keep your streak alive.</li>
+      <li><strong>2 Players:</strong> the setter types a secret word or phrase and an optional hint, then hides it and passes the device.</li>
+      <li>Wrong guesses add to the drawing. Choose 6, 8, or 10 misses — 10 is relaxed for younger kids.</li>
+      <li><strong>Hint letter</strong> reveals a helpful letter and counts as a hint used, not a miss.</li>
+      <li>Tap the on-screen keys or type on a physical keyboard.</li>
+    </ul>
+    <h3>Install on your phone</h3>
+    <ul>
+      <li><strong>Android:</strong> Tap <strong>Install app</strong> when it appears, or open the browser menu and choose <strong>Install app</strong>.</li>
+      <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.</li>
+      <li><strong>Desktop Chrome / Edge:</strong> Click the install icon in the address bar.</li>
+    </ul>
+    <p>Installed, the game opens full-screen and works offline — handy at the airport. Your stats stay on this device.</p>
+    <button class="btn btn-primary" data-close>Got it</button>
+  </dialog>
+
+  <dialog id="stats-dialog" class="sheet">
+    <h2>Statistics</h2>
+    <div id="stats-body"></div>
+    <button class="btn btn-primary" data-close>Close</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="src/app.js?v=20261223-hang001"></script>
+</body>
+</html>
